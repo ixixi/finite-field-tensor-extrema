@@ -1,0 +1,1388 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage{xcolor,tikz,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{16476B}
+\definecolor{rust}{HTML}{963F1E}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\newcommand{\PaperTitle}{Sharp Occupancy Bounds for Permutation Arrays and Tensor Families with a Common Block}
+\newcommand{\VersionDate}{26 December 2026}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={YURI ODAGIRI},pdfsubject={Preprint}}
+\title{\bfseries\fontsize{18.5}{22}\selectfont
+Sharp Occupancy Bounds for Permutation Arrays\\
+and Tensor Families with a Common Block}
+\author{\href{https://orcid.org/0009-0001-2250-1784}{YURI ODAGIRI}}
+\date{Preprint \enspace$\cdot$\enspace \VersionDate}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\PG}{\mathcal P}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\ad}{\operatorname{adj}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1.25em}
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Let $t$ permutations of $q+1$ symbols, $q\ge2$, agree pairwise in at most
+two places. Write the size of the union of their graphs as $q+1+h$.
+For $t\ge2$ we prove
+\[
+ [q(q+1)-\mu](t-2)\le(q^3-q-2)(h-\mu),\qquad \mu=\max\{2,q-1\}.
+\]
+Equality holds precisely at $(h,t)=(\mu,2)$ and
+$(q(q+1),q^3-q)$. Projectivities realize both endpoints over finite fields.
+
+This bound gives a sharp stability theorem for noncentral tensor
+families of rank diameter at most two over a finite field. Fix an
+origin and require all nonsimple points relative to it to lie in
+one prescribed $2\times2$ matrix block. We classify the largest
+families and, when a further factor has dimension at least two,
+the largest families contained in none of them. This gives the exact
+threshold for containment in a unique maximizer. For three factors
+of equal dimension $m\ge2$, the block maximum exceeds the size of
+the two-column linear space exactly when $m=2$ or $(q,m)=(2,3)$.
+All proofs are formalized in Lean~4.
+\end{abstract}
+
+\section{From tensor families to occupied cells}\label{sec:question}
+
+We seek the largest noncentral tensor families of rank diameter at
+most two over $\FF_q$ subject to a common block condition. Two counts
+compete. In a completed family, each class of invertible matrices up
+to scalar multiples adds $q-1$ points and may exclude simple
+tensors. Each class defines a permutation recording the forbidden
+pairs of directions. After the first class, every newly occupied
+cell costs $B$ simple points. This cost depends on $q$ and the
+dimensions and can be zero. How much can the graphs overlap? The answer determines
+both the maximum size and the threshold for containment in a maximizer.
+
+Let $I,J$ be sets of size $q+1$, where $q\ge2$ is an integer.
+Represent a bijection $g:I\to J$ by marking the cells $(x,g(x))$
+of a square board. Let $G$ be a nonempty set of such bijections,
+any two distinct members agreeing in at most two places. Put
+\[
+ t=|G|,\qquad
+ \Gamma(G)=\{(x,g(x)): x\in I,\ g\in G\},\qquad
+ h=|\Gamma(G)|-(q+1),\qquad Q=q(q+1).
+\]
+Thus $h$ counts the cells used beyond the first permutation, whichever
+one we choose first. A pair needs at least $\mu=\max\{2,q-1\}$
+extra cells. Measuring from this starting point leads us to compare
+$t-2$ with $h-\mu$.
+Put $d=Q-\mu$ and $p=q^3-q-2$.
+
+\begin{theorem}[At least two permutations]\label{thm:multiple}
+If $t\ge2$, then $h\ge\mu$ and
+\begin{equation}\label{eq:second}
+                     d(t-2)\le p(h-\mu).
+\end{equation}
+Equality holds exactly at $(h,t)=(\mu,2)$ and $(Q,q^3-q)$.
+When a field of order $q$ exists, projectivities of its projective
+line realize both endpoints.
+\end{theorem}
+
+For a singleton, $h=0$. Including this case changes the first endpoint
+and hence the line.
+
+\begin{corollary}[All nonempty arrays]\label{thm:incidence}
+For $t\ge1$,
+\begin{equation}\label{eq:sharp}
+              Q(t-1)\le (q^3-q-1)h.
+\end{equation}
+Equality holds exactly at $(h,t)=(0,1)$ and $(Q,q^3-q)$.
+\end{corollary}
+
+Both lines have attainable endpoints at every finite field order.
+For $t\ge2$ and $h<Q$, the upper bound on $t$ in \eqref{eq:second}
+is strictly smaller before rounding to integers. The minimum $h$ for
+each intermediate $t$ is a separate question.
+
+\subsection*{The common block condition}\label{sec:matrix}
+
+Fix a finite field $\FF$ of
+order $q$, two factors of dimensions $r,s\ge2$, and a finite list of
+remaining factors of dimensions $n_i\ge1$, indexed by $i\in L$.
+In each of the first two factors choose a basis and use the first
+two vectors to specify planes $P$ and $P'$. In every remaining
+factor fix the first basis vector $e_i$.
+Writing $e=\bigotimes_{i\in L}e_i$, let
+\[
+ T=P\otimes P'\otimes\FF e,\qquad
+ \Sigma=\{a\otimes b\otimes\textstyle\bigotimes_{i\in L}v_i\}.
+\]
+The simple tensors, including zero, form the cone $\Sigma$ as all the
+vectors in its definition vary freely. When $L$ is empty, the empty
+product is $1$ and the picture reduces to matrices,
+\[
+  \FF^r\otimes\FF^s \simeq \FF^{r\times s},\qquad
+  \Sigma=\{ab\tr:a\in\FF^r,\ b\in\FF^s\}.
+\]
+Thus $\Sigma$ consists of the matrices of rank at most one and $T$
+is the upper left $2\times2$ block. With further factors we tensor this block with $e$.
+
+Fix an origin $D$ in the ambient tensor space. We study sets $S$ with
+\begin{align}
+ X-Y &\in \Sigma+\Sigma &&(X,Y\in S),\label{eq:diam}\\
+ S &\not\subseteq Z+\Sigma &&\text{for every tensor } Z,\label{eq:nc}\\
+ S-D &\subseteq \Sigma\cup T. &&\label{eq:block}
+\end{align}
+Condition \eqref{eq:diam} bounds the rank of every difference by two,
+while noncentrality \eqref{eq:nc} excludes families covered by a
+translate of the simple cone. Our focus is the case where the
+nonsimple points relative to $D$ share a single block, as in
+\eqref{eq:block}. We allow arbitrary sets, including nonlinear ones,
+and $D$ may lie outside $S$. The origin and coordinates stay fixed
+when we compare families for inclusion or uniqueness.
+
+A nonsimple point of $S-D$ is an invertible matrix in $T$.
+Such a matrix $M$ restricts which simple points can have a remaining
+factor outside its fixed line. The forbidden pairs of directions $([x],[y])\in\PP(P)\times\PP(P')$
+obey
+\begin{equation}\label{eq:forbid}
+                 y\tr\ad(M)x=0.
+\end{equation}
+They form the graph of a bijection $g_M$ between projective lines.
+Two such matrices give the same bijection precisely when they are
+nonzero scalar multiples. We call this bijection the \emph{label}
+of the matrix.
+
+For a nonempty set $G$ of these bijections, let $\CC(G)$ consist of
+all invertible matrices $M$ in $T$ with $g_M\in G$, together with
+every simple point whose difference from each such matrix belongs to
+$\Sigma+\Sigma$. As we show in Sections~\ref{sec:geometry}
+and~\ref{sec:completion}, completing $t$ labels contributes
+$t(q-1)$ invertible points, while the $h$ extra cells exclude
+$Bh$ simple points beyond those excluded by the first label, with
+\[
+                    B=\sum_{i\in L}(q^{n_i}-q).
+\]
+Write $\PG$ for the set of all labels. A singleton completion has
+size $E$ and the full completion $\CC(\PG)$ has size $E-\Delta$, where
+\begin{equation}\label{eq:E}
+ E=(q+1)(q^r+q^s)-q^2(q+1)-1+QB,\qquad
+ \Delta=Q\bigl(B-(q-1)^2\bigr)+(q-1).
+\end{equation}
+
+\begin{theorem}[Extremal families in a common block]\label{thm:single}
+Under \eqref{eq:diam}--\eqref{eq:block}, if some $n_i\ge2$, then
+$|S|\le E$. Equality holds precisely for the sets
+\[
+                    S=D+\CC(\{g\}),\qquad g\in\PG .
+\]
+Each such set satisfies all three conditions.
+\end{theorem}
+
+How large can a family be if it is contained in none of these
+maximizers? This is a stability question of Hilton--Milner type.
+For intersecting families of $k$-sets on more than $2k$ points,
+$k\ge2$, Hilton and Milner \cite[p.~369, (3)]{Hilton} exclude
+families contained in a star, that is, those with a common element.
+Here the excluded containers are the singleton completions at the
+given origin and in the given coordinates. The analogy concerns the
+containment question. Our proof counts occupied cells.
+
+\begin{theorem}[Sharp stability]\label{thm:threshold}
+Assume \eqref{eq:diam}--\eqref{eq:block} and some $n_i\ge2$. The
+largest size of a set contained in no maximizer of
+Theorem~\ref{thm:single} is
+\begin{equation}\label{eq:E2}
+ E_2=E-\mu B+(q-1)=
+ \begin{cases}
+ E-2B+1 & q=2,\\
+ E-(q-1)(B-1)&q\ge3 .
+ \end{cases}
+\end{equation}
+The sets attaining $E_2$ under this restriction are precisely
+$D+\CC(\{f,g\})$ for projectivities $f,g$ differing at exactly
+$\mu$ inputs. Every set of size at least $E_2+1$ lies in a unique
+maximizer, and this threshold is sharp for each fixed choice of
+origin and coordinates.
+\end{theorem}
+
+\begin{theorem}[Only two factors of dimension greater than one]\label{thm:all}
+Under \eqref{eq:diam}--\eqref{eq:block}, if all $n_i=1$ or $L$ is
+empty, then $B=0$. The maximum is $E-\Delta$, and the unique
+maximizer is $D+\CC(\PG)$.
+\end{theorem}
+
+The boundary $B=q(q-1)$ occurs, for example, with one remaining
+factor of dimension two. The elementary bound $t-1\le qh$ would
+allow the gain and cost to balance there. Corollary~\ref{thm:incidence}
+rules out a tie, while Theorem~\ref{thm:multiple} identifies the
+largest exceptions to containment.
+
+\paragraph{Why study one block?}
+The restriction singles out a class in which the possible simple
+points can be recovered exactly from the nonsimple ones by recording
+their labels. Its nonlinear maximizers can be larger than a natural
+linear construction. For three factors of equal dimension $m\ge2$,
+let the first two columns vary freely in one matrix slice, with all
+other entries zero. This gives $q^{2m}$ points satisfying
+\eqref{eq:diam} and \eqref{eq:nc}. The block maximum $E$ is larger
+for every $q$ at $m=2$ and for $q=2$ at $m=3$. In every other
+case the linear family is larger. In fact, even the smaller
+$64$-point linear family at $(q,m)=(2,3)$ cannot satisfy
+\eqref{eq:block} in any coordinates or at any origin, whereas
+$E=71$. Section~\ref{sec:examples} separates this geometric
+obstruction from the numerical comparison. The unrestricted
+maximum remains outside our scope.
+
+\paragraph{Related work.}
+The classical projection bound for permutation arrays counts the
+possible images of a fixed list of inputs. For the proof see
+Ding, Fu, Kl\o ve and Wei \cite[Theorem~1, p.~978]{Ding}.
+Here the Hamming distance is at least $q-1$, so it suffices to
+specify three images. We choose the three inputs with the fewest
+distinct outputs and account for the overlap of those output sets.
+Bereg, Miller, Mojica, Morales and Sudborough
+\cite[Theorem~1 and \S3, pp.~3 and~9]{Bereg} discuss the
+classical maximum $q^3-q$ for a field of order $q$, realized by
+$\mathrm{PGL}_2(q)$. Our inequalities relate the number of
+permutations to the number of distinct position--symbol pairs
+used, without any transitivity assumption.
+
+Byrne and Cotardo \cite[\S1, p.~1]{Byrne} study linear tensor
+codes and classes of anticodes spanned by simple tensors.
+Here we impose a rank bound on every difference of an arbitrary set.
+We then impose noncentrality and the block condition separately.
+
+\paragraph{Proof outline.}
+Section~\ref{sec:weights} proves both lines, and
+Section~\ref{sec:projective} constructs their endpoints.
+Sections~\ref{sec:geometry} and~\ref{sec:completion} identify and
+count the possible tensor points. Section~\ref{sec:extremal} turns
+both lines into deficit estimates and proves the tensor theorems.
+Appendix~\ref{sec:appendix} gives a second proof of
+\eqref{eq:sharp} via a weighted estimate at each individual cell.
+
+\section{Counting with three prescribed images}\label{sec:weights}
+
+Fix $f\in G$. Call a pair in $\Gamma(G)$ outside the graph of $f$
+an \emph{extra cell}. For $g\ne f$, let $k(g)$ be its number of
+agreements with $f$. It meets exactly $q+1-k(g)$ extra cells.
+
+\begin{lemma}[Unweighted count]\label{lem:graph}
+At most $q(q-1)$ members pass through a given cell.
+If $t>1$, then $h\ge\max\{2,q-1\}$, and in all cases $t-1\le qh$.
+In particular $h=0$ precisely for a singleton.
+\end{lemma}
+\begin{proof}
+Once one image is fixed, specify the images of two further distinct
+inputs. There are $q(q-1)$ choices and the three images determine
+at most one member. A member $g$ other than $f$ uses at least $q-1$
+extra cells. It uses at least two even if $q=2$, since $g(x)\ne f(x)$
+forces another disagreement at $g^{-1}(f(x))$. Counting incidences gives
+$(q-1)(t-1)\le q(q-1)h$. A singleton occupies exactly $q+1$ cells.
+\end{proof}
+
+\subsection{Choosing the least occupied columns}
+
+Use inputs as columns and outputs as rows. A small support must
+have columns with few available images. The next argument exploits
+three such columns, even when their occupancies are unequal.
+
+\begin{lemma}[Three columns]\label{lem:columns}
+Suppose $q\ge3$ and $t\ge2$. For $x\in I$, put
+$V_x=\{g(x):g\in G\}$.
+Choose distinct $x,y,z$ at which the three smallest column sizes
+$a\le b\le c$ occur, and put $j=|V_x\cap V_y|$. Then
+\[
+ q+1+h\ge a+b+(q-1)c,\qquad
+ t\le abc,\qquad t\le(q-1)(ab-j).
+\]
+If $q=3$ and $a=b=c=2$, then $t\le6$.
+\end{lemma}
+\begin{proof}
+The union has $\sum_{u\in I}|V_u|$ cells, and each of the $q-1$
+columns other than $x,y$ has at least $c$ cells. The values at three
+distinct inputs determine a member of $G$. At $x,y$ there are at most
+$ab-j$ ordered pairs of distinct outputs. Each leaves at most $q-1$
+choices at $z$. This last count applies to any two columns.
+On four symbols, three sets of size two cannot be pairwise disjoint.
+Choosing two that intersect gives $t\le 2(4-1)=6$.
+\end{proof}
+
+\begin{proposition}[Four or more symbols]\label{thm:second}
+For $q\ge3$ and $t\ge2$,
+\[
+ (q^2+1)(t-2)\le(q^3-q-2)(h-q+1).
+\]
+Equality holds exactly when $(h,t)=(q-1,2)$ or
+$(h,t)=(q(q+1),q^3-q)$.
+\end{proposition}
+\begin{proof}
+The proposed line rises by $p=q^3-q-2$ over a horizontal distance
+$d=q^2+1$. Its slope lies strictly between $q-1$ and $q$, since
+$d(q-1)<p<dq$. Write $H=h-q+1$. For small second columns we
+can use the smaller slope $q-1$. For larger columns it will matter
+how many output pairs Lemma~\ref{lem:columns} excludes.
+
+Suppose first that $b\le2$. We show $t-2\le(q-1)H$.
+For $b=1$ we have $a=1$, so $t\le c$ and
+$H\ge(q-1)(c-2)\ge t-2$.
+For $b=2$ we have $H\ge a$. If $c\ge3$ then
+$H\ge a+q-1\ge2a$ and $t\le 2a(q-1)$.
+If $c=2$, then $t\le4a$, and $4a-2\le(q-1)a$ whenever
+$a=1$ or $q\ge4$. In the remaining case $t\le6$, again giving
+$t-2\le(q-1)a$. Thus $H\ge0$, and $d(q-1)<p$ shows that
+$d(t-2)=pH$ requires $H=0$ and $t=2$.
+
+Now let $b\ge3$. Since $c\ge b$ and $j\ge a+b-q-1$,
+\[
+ H\ge a+q(b-2),\qquad
+ t\le(q-1)(ab+q+1-a-b).
+\]
+To see when equality can hold, retain the two differences
+$b-a$ and $q+1-b$ in the expansion. Substitution gives
+\[
+\begin{aligned}
+ pH-d(t-2)
+ &\ge (b-a)\bigl[d(q-1)(b-1)-p\bigr]\\
+ &\quad +(q+1-b)\bigl[d(q-1)(b-3)+4q\bigr].
+\end{aligned}
+\]
+Both bracketed coefficients are positive, since
+$(q-1)(b-1)\ge q$ and $p<dq$. For the gap to vanish we must have
+$a=b=q+1$ and equality in the bound for $H$.
+Hence $h=q(q+1)$ and $t=q^3-q$. Conversely, both stated
+pairs give equality by substitution.
+\end{proof}
+
+\subsection{The three-symbol board}
+
+\begin{lemma}[Three symbols]\label{lem:binary-line}
+If $q=2$ and $t\ge2$, then $t\le h$. Equality holds exactly when
+$(h,t)=(2,2)$ or $(6,6)$.
+\end{lemma}
+\begin{proof}
+If no cell is shared, $3t\le3+h$, so $t<h$.
+Otherwise take two graphs through a cell $(x,y)$. The images of two distinct inputs determine
+a bijection on three symbols. Hence the graphs fill the opposite
+$2\times2$ square, and no third graph passes through $(x,y)$.
+
+Excluding $(x,y)$, let $a$ and $b$ count the occupied cells in its row
+and column, respectively. Each remaining graph $g$ is determined by
+the pair $(g(x),g^{-1}(y))$, since $g^{-1}(y)\ne x$. Thus
+\[
+ t\le 2+ab\le 2+a+b=h.
+\]
+For $a,b\in\{0,1,2\}$, $ab=a+b$ holds exactly
+when $a=b=0$ or $a=b=2$. These give the two stated possibilities
+for $t=h$, and the converse is immediate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:multiple}, apart from attainment]
+Lemma~\ref{lem:graph} gives $h\ge\mu$. For $q\ge3$ we have
+$\mu=q-1$ and $d=q^2+1$, so Proposition~\ref{thm:second} applies.
+For $q=2$ we have $\mu=2$ and $d=p=4$. The result then reduces
+to Lemma~\ref{lem:binary-line}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{thm:incidence}]
+A singleton gives equality. For $t\ge2$, both lines pass through
+the full endpoint. Their difference must therefore contain a factor
+$Q-h$. With $K=(q^3-q-1)\mu-Q>0$ by $\mu\ge2$ and $q\ge2$, the identity
+\[
+ d\bigl((q^3-q-1)h-Q(t-1)\bigr)
+ = Q\bigl(p(h-\mu)-d(t-2)\bigr)+K(Q-h)
+\]
+proves the inequality, since $h\le Q$ by the board size. It also
+shows that the bound on $t$ is strictly smaller before rounding when $h<Q$.
+Equality in \eqref{eq:sharp} requires $h=Q$ and equality in
+\eqref{eq:second}, hence $t=q^3-q$. Conversely, these values give
+equality. For $0<h\le Q$, the integer form of \eqref{eq:sharp}
+is $t\le(q-1)h$, since $q^3-q=(q-1)Q$ and $0\le Q-h<Q$.
+\end{proof}
+
+\section{Projective lines and both endpoints}\label{sec:projective}
+
+Write a point of a projective line as a column $x=(x_0,x_1)\tr$,
+normalized to $(1,u)\tr$ or $(0,1)\tr$.
+The latter point is denoted by $\infty$. For an invertible matrix
+$M=\left(\begin{smallmatrix}a&b\\ c&d\end{smallmatrix}\right)$ put
+\[
+ C_M(x,y)=y\tr\ad(M)x
+       =d x_0 y_0-b x_1 y_0-c x_0 y_1+a x_1 y_1.
+\]
+
+\begin{lemma}\label{lem:projectivities}\label{lem:project}
+Over any field, $C_M(x,y)=0$ defines a bijection $g_M$ from the
+first projective line to the second. Two such bijections coincide
+if they agree at three distinct inputs. They coincide precisely
+when the matrices differ by a nonzero scalar.
+\end{lemma}
+\begin{proof}
+Set $u_M=b x_1-d x_0$ and $v_M=a x_1-c x_0$.
+The determinant assumption prevents their simultaneous vanishing.
+The equation $u_M y_0=v_M y_1$ therefore gives a unique $y$,
+with homogeneous coordinates $(v_M,u_M)$, including $y=\infty$
+when $v_M=0$. Transposition gives the inverse rule.
+
+Agreement for $M,N$ at $x$ means that the homogeneous quadratic
+$H=u_Mv_N-u_Nv_M$ vanishes at $x$. To include infinity and small
+fields explicitly, write $[x,z]=x_0z_1-x_1z_0$. For distinct projective
+points $u,v,w$ expansion gives
+\begin{align*}
+ [u,v][u,w][v,w]H(z)
+   &= [v,w][z,v][z,w]H(u)\\
+   &\quad-[u,w][z,u][z,w]H(v)+[u,v][z,u][z,v]H(w).
+\end{align*}
+All three brackets on the left are nonzero. Vanishing at $u,v,w$
+gives agreement at every $z$.
+
+For the last assertion take
+$N=\left(\begin{smallmatrix}e&f\\ g&k\end{smallmatrix}\right)$.
+Evaluating $H$ at $(1,0)\tr,(0,1)\tr,(1,1)\tr$ gives
+\[
+ dg-kc=0,\qquad be-fa=0,\qquad ka+fc-bg-de=0.
+\]
+Multiplying through by $ad-bc$ and using these equations gives
+\[
+            N=\frac{de-fc}{ad-bc}\,M.
+\]
+The scalar is nonzero by invertibility of $N$. Conversely a nonzero
+scalar multiple gives the same equation for $y$.
+\end{proof}
+
+\begin{proposition}\label{thm:sharp}
+Over $\FF$ of order $q$, the set $\PG$ of all $g_M$ has size
+$q^3-q$ and occupies the whole board.
+\end{proposition}
+\begin{proof}
+For $s,r\in\FF$, $\ell\in\FF^\times$, consider
+\[
+ \begin{pmatrix}1&s\\r&rs+\ell\end{pmatrix},
+ \qquad
+ \begin{pmatrix}0&-\ell\\1&s\end{pmatrix}.
+\]
+Both have determinant $\ell$. The first columns are normalized,
+so proportional matrices on this list coincide. Their entries
+then recover every parameter that occurs. This gives
+$(q+1)q(q-1)$ distinct maps by Lemma~\ref{lem:projectivities}.
+That lemma also supplies the agreement condition for $\PG$.
+The upper bound from Corollary~\ref{thm:incidence} and $h\le Q$
+forces equality and full coverage, proving attainment.
+\end{proof}
+
+\begin{proposition}[A closest pair]\label{prop:pair}
+For every finite field of order $q$ there are two projectivities
+differing at exactly $\mu$ inputs.
+\end{proposition}
+\begin{proof}
+For $q\ge3$ take $\lambda\in\FF\setminus\{0,1\}$. The matrix
+$\left(\begin{smallmatrix}0&-\lambda\\1&0\end{smallmatrix}\right)$
+gives $u\mapsto\lambda u$ on the affine line and fixes infinity.
+It agrees with the identity, obtained with parameter $1$, exactly
+at $0$ and $\infty$.
+
+For $q=2$ use the matrices
+$\left(\begin{smallmatrix}0&-1\\1&c\end{smallmatrix}\right)$,
+$c=0,1$. Over any field these fix infinity and act on the affine
+line by $u\mapsto u+c$. They disagree at all $q$ finite points.
+In both cases the union has $q+1+\mu$ cells, completing the
+attainment assertion of Theorem~\ref{thm:multiple} together with
+Proposition~\ref{thm:sharp}.
+\end{proof}
+
+\section{Which simple points fit beside a matrix?}\label{sec:geometry}
+
+Work at the chosen origin in the given bases. The translation
+and coordinate changes are treated in Section~\ref{sec:extremal}.
+The arguments through Section~\ref{sec:completion} concerning
+compatibility apply over any field. We use $\widehat M$ for the
+tensor in $T$ with matrix $M$ and write $ab\tr$ for the outer
+product of two columns. For $\det M=0$ the matrix factors as
+$ab\tr$, including the zero case. Conversely, the designated
+$2\times2$ minor of a simple tensor vanishes, so $\widehat M$
+is nonsimple if $\det M\ne0$.
+
+Call the entries with all remaining indices at their first coordinate
+the \emph{base slice}. Index these coordinates by $0$ and write
+$z_0$ for the tuple of zeros. The tensor $e$ has coefficient one at
+$z_0$ and zero elsewhere. Define the following sets of simple points.
+
+\begin{itemize}
+\item The \emph{base set} consists of
+$ab\tr\otimes e$ with $a\in P$ or $b\in P'$.
+Here $a$ and $b$ belong to the respective full first two factors.
+\item For $i\in L$, write $e[i:v]$ for the product obtained by
+replacing $e_i$ by $v$. The points off the base slice that we will
+use have the form
+\begin{equation}\label{eq:leaf}
+             xy\tr\otimes e[i:v],\qquad
+             v\notin\FF e_i,\qquad x\in P,\quad y\in P',
+\end{equation}
+with $x,y$ normalized projective representatives.
+\end{itemize}
+
+\begin{theorem}[Compatibility]\label{lem:compatible}
+Fix an invertible $M$. For a simple tensor $X$,
+$\widehat M-X\in\Sigma+\Sigma$ if and only if $X$ is in the base
+set or has form \eqref{eq:leaf} with $C_M(x,y)\ne0$.
+\end{theorem}
+
+There are two separate issues. Matrix minors restrict the support
+of $X$. A second argument must decide whether two simple tensor
+summands exist over the field. We give both steps.
+
+\subsection{One factor may leave the prescribed subspaces}
+
+The prescribed subspaces are $P,P'$ and the lines $\FF e_i$.
+A nonzero tensor entry uses an outside coordinate in a factor if
+its index is outside the coordinates of the prescribed subspace.
+
+\begin{lemma}\label{lem:minor}
+Suppose $X$ is simple and $\widehat M-X\in\Sigma+\Sigma$ with
+$\det M\ne0$. In any cut placing the first factor on the left
+and the second on the right, an entry of $X$ using an outside
+coordinate on each side vanishes.
+\end{lemma}
+\begin{proof}
+Group the remaining indices on their respective sides of the cut.
+Use as the first two rows the distinguished coordinates of $P$
+with all other row indices zero, and as the first two columns
+the analogous coordinates of $P'$. Append the row and column of
+the entry under consideration. In this submatrix $\widehat M$
+has $M$ in the upper left and all other entries zero.
+On the same rows and columns $X$ has the form $uv\tr$ by grouping
+its factors. The determinant of the difference is
+\[
+ \det\left(\begin{pmatrix}M&0\\0&0\end{pmatrix}-uv\tr\right)
+                      =-\det(M)\,u_3v_3 .
+\]
+Here $u_3,v_3$ refer to the appended indices. The determinant is
+zero, since each of the two simple summands of the difference
+gives an outer product. Thus $u_3v_3=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:support}
+Under the same hypotheses $X$ belongs to the base set or has form
+\eqref{eq:leaf}.
+\end{lemma}
+\begin{proof}
+If $X$ vanishes off the base slice then it is $ab\tr\otimes e$,
+absorbing the coefficient at $z_0$ into $a$. If both $a$ and $b$
+had a nonzero outside entry, their product would contradict
+Lemma~\ref{lem:minor}. This also handles $X=0$.
+
+Otherwise take a nonzero tensor entry at which some remaining
+index $i$ is outside its distinguished line. No other remaining
+index can be outside at any nonzero entry. Indeed, if another
+entry uses an outside index $j\ne i$, exchange the factors on
+one side of a cut separating $i$ and $j$, keeping the first two
+factors on opposite sides. For a simple tensor the product of the
+two entries is unchanged by this exchange. One of the new entries
+uses both outside indices and vanishes by Lemma~\ref{lem:minor},
+which is impossible.
+
+Write $X=ab\tr\otimes w$ with $w$ a product on the remaining
+factors. Since only $i$ can vary, $w=e[i:v]$ where $v$ is read
+off by varying that index alone. This vector has a nonzero outside
+coordinate. Placing $i$ opposite the first factor and then opposite
+the second shows that $a\in P$ and $b\in P'$. In each application,
+an outside coefficient would contradict Lemma~\ref{lem:minor}
+by multiplying it with nonzero coefficients on the other axes.
+Normalize $a,b$ and absorb the two scalars into $v$.
+\end{proof}
+
+\subsection{A rank-two test over the ground field}
+
+\begin{lemma}\label{lem:slices}
+Let $Y\in\Sigma+\Sigma$, and let $Y_z$ denote its matrix slice with
+remaining coordinates fixed at $z$. If $Y_z\ne0$, there is
+$\lambda\in\FF$ for which $Y_{z_0}-\lambda Y_z$ is an outer product,
+possibly zero.
+\end{lemma}
+\begin{proof}
+Write the slices as $Y_t=u(t)ab\tr+v(t)cd\tr$ using the two simple
+summands. If $u(z)\ne0$, use $\lambda=u(z_0)/u(z)$.
+Otherwise $v(z)\ne0$ and the analogous ratio eliminates the second
+summand.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{lem:compatible}]
+For $X=ab\tr\otimes e$ in the base set, $\widehat M-X$ has only
+the base slice, supported on the first two rows or the first two
+columns. Splitting along those rows or columns gives two simple
+summands.
+
+By Lemma~\ref{lem:support} the remaining possibility for a compatible
+simple tensor is \eqref{eq:leaf}. Put $w=e[i:v]$ and
+$Y=\widehat M-X$. Choose $z\ne z_0$ with $w(z)\ne0$.
+Then $Y_z=-w(z)xy\tr\ne0$. By Lemma~\ref{lem:slices} the designated
+block of $Y_{z_0}-\lambda Y_z$ has determinant zero. It is
+$M-\ell xy\tr$ for $\ell=w(z_0)-\lambda w(z)$, and
+\begin{equation}\label{eq:pencil}
+          \det(M-\ell xy\tr)=\det M-\ell C_M(x,y).
+\end{equation}
+As $\det M\ne0$, this forces $C_M(x,y)\ne0$.
+
+Conversely, when $C_M(x,y)\ne0$, take $\ell=\det M/C_M(x,y)$ and put $N=M-\ell xy\tr$.
+Then
+\begin{equation}\label{eq:split}
+ \widehat M-X
+ =\widehat N
+       +xy\tr\otimes e[i:\ell e_i-v].
+\end{equation}
+The first summand is simple by \eqref{eq:pencil} and the second is
+a product by construction. This proves the required tensor rank
+bound directly.
+\end{proof}
+
+\section{Completion and its size}\label{sec:completion}
+
+For a nonempty finite $G\subseteq\PG$, Theorem~\ref{lem:compatible}
+gives three disjoint parts of $\CC(G)$, displayed in
+Figure~\ref{fig:parts}. Its simple points are precisely the base
+set and all points \eqref{eq:leaf} with $([x],[y])\notin\Gamma(G)$.
+The third part consists of the invertible points with label in $G$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.7cm,font=\small]
+ \node[anchor=east] at (3,3.8) {Part};
+ \foreach \x/\txt in {4.25/{First},6.95/{Second},10.7/{Remaining factors}} {
+   \node at (\x,3.8) {\txt};
+ }
+ \draw[ink] (0,3.25)--(13.05,3.25);
+ \node[anchor=east] at (3,2.65) {Base};
+ \node[anchor=east] at (3,1.30) {Off the base};
+ \node[anchor=east] at (3,0) {Invertible};
+ \draw[rounded corners=2pt,fill=ink!6,draw=ink] (3.25,2.19) rectangle (7.95,3.09);
+ \node at (5.60,2.64) {$a\in P$ or $b\in P'$};
+ \node at (10.7,2.64) {$e$};
+ \draw[rounded corners=2pt,fill=ink!6,draw=ink] (3.25,.85) rectangle (7.95,1.75);
+ \node at (5.60,1.30) {$([x],[y])\notin\Gamma(G)$};
+ \draw[rounded corners=2pt,densely dashed,thick,draw=rust] (8.35,.85) rectangle (13.05,1.75);
+ \node at (10.70,1.30) {$e[i:v]$, \ $v\notin\FF e_i$};
+ \draw[rounded corners=2pt,fill=ink!6,draw=ink] (3.25,-.45) rectangle (7.95,.45);
+ \node at (5.60,0) {$M\in\GL_2(\FF)$,\ $g_M\in G$};
+ \node at (10.7,0) {$e$};
+\end{tikzpicture}
+\caption{The three parts of $\CC(G)$. Each row combines the entries
+on the first two axes with those on all remaining axes. Only the
+middle row allows a remaining factor to leave its fixed line.
+Over a finite field there are $Q-h$ allowed pairs. The dashed
+box contributes $B$ choices for each of them.}
+\label{fig:parts}
+\end{figure}
+
+\begin{theorem}[Completion at fixed labels]\label{thm:completion}
+The family $\CC(G)$ has rank diameter at most two, is noncentral,
+and lies in $\Sigma\cup T$. Its set of labels on nonsimple points
+is exactly $G$.
+Over a finite field, if $S$ satisfies \eqref{eq:diam}--\eqref{eq:block}
+at $D=0$, the labels of its nonsimple points form a nonempty set
+$G(S)$. We have $S\subseteq\CC(G(S))$. Consequently $\CC(G)$
+is the unique largest family with these conditions and label set $G$.
+\end{theorem}
+\begin{proof}
+A difference of simple points is a sum of two simple tensors since
+a minus sign can be absorbed into a factor. The difference of
+two matrices in the block splits by columns. Mixed differences
+are covered by Theorem~\ref{lem:compatible}. The block condition
+follows from the definition. Every specified label occurs by
+choosing its representing matrix, and only invertible matrices
+contribute labels.
+
+Suppose there is a center $Z$. The family contains zero and the
+four matrix units in the block. Write $Z_*$ for the designated
+$2\times2$ block of the base slice of $Z$. Simplicity of all
+five differences forces
+\[
+              \det(-Z_*)=\det(E_{ij}-Z_*)=0
+                   \qquad(i,j=1,2).
+\]
+Subtracting the first determinant from each of the others shows
+that all four entries of $Z_*$ vanish. But the difference between
+any invertible member and $Z$ would then have a nonzero minor.
+This contradicts simplicity, proving noncentrality.
+
+For the converse inclusion, $S$ must have a nonsimple point, since
+otherwise zero is a center. Every nonsimple point is an invertible
+matrix in $T$. Apply Theorem~\ref{lem:compatible} to one representative
+in $S$ for each observed label. A simple point off the base must
+avoid every corresponding graph. Since each graph depends only
+on the label, it also avoids all graphs from the full scalar
+classes. This proves the inclusion. Equal sizes in this inclusion
+force equality of the finite sets.
+\end{proof}
+
+\subsection{Counting the three parts}
+
+From here on, $\FF$ is finite of order $q$.
+
+\begin{lemma}\label{lem:core}
+The number of invertible points in $\CC(G)$ is $t(q-1)$.
+\end{lemma}
+\begin{proof}
+Choose one invertible matrix per label and multiply each by every
+nonzero scalar. The map from labels and scalars is bijective by
+Lemma~\ref{lem:projectivities}, since a nonzero entry determines
+the scalar for a fixed representative.
+\end{proof}
+
+\begin{lemma}\label{lem:base}
+The base set has size
+\[
+              1+(q+1)(q^r-1)+(q+1)(q^s-q^2).
+\]
+\end{lemma}
+\begin{proof}
+Count zero separately. When $b\in P'$ and $ab\tr\ne0$, normalize
+$b$ to a projective representative and let $a$ run through the
+nonzero vectors in the first factor. When $b\notin P'$ and
+$ab\tr\ne0$, normalize $a\in P$ instead, and allow all $b$ outside
+$P'$. These lists are disjoint since the second one has a nonzero
+entry outside the first two columns. In each list a nonzero row
+or column determines the normalized direction. Evaluating at its
+coordinate equal to one recovers the unrestricted vector.
+\end{proof}
+
+\begin{lemma}\label{lem:leaves}
+The number of simple points off the base slice in $\CC(G)$ is $(Q-h)B$.
+\end{lemma}
+\begin{proof}
+All choices in \eqref{eq:leaf} give distinct points.
+A nonzero slice at a tuple different from $z_0$ identifies the
+varying factor $i$, since that tuple can differ from $z_0$ only
+at $i$. In the slice the normalized directions $x,y$ are determined
+by a nonzero column and a nonzero row. Evaluating at the two
+normalizing coordinates and varying the $i$th index recovers $v$.
+
+For each $i$ there are $q^{n_i}-q$ choices of $v$. The number of
+allowed pairs is $(q+1)^2-(q+1+h)=Q-h$. The choices of $i,v$
+are independent of the allowed pair, giving the stated count.
+\end{proof}
+
+\begin{theorem}[Exact size]\label{thm:count}
+For $t=|G|\ge1$ and $h=|\Gamma(G)|-(q+1)$,
+\begin{equation}\label{eq:count}
+              |\CC(G)|=E-Bh+(t-1)(q-1).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The preceding three lemmas give
+\[
+ |\CC(G)|=1+(q+1)(q^r-1)+(q+1)(q^s-q^2)+(Q-h)B+t(q-1).
+\]
+Collecting terms gives \eqref{eq:count}.
+\end{proof}
+
+\begin{corollary}\label{cor:graph}\label{thm:optimal}
+If $B\ge q(q-1)$, then
+$|\CC(G)|\le E-(B-q(q-1))h\le E$.
+For $B>q(q-1)$, equality with $E$ requires $t=1$.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:graph} to \eqref{eq:count}.
+\end{proof}
+
+\section{The deficit and the equality cases}\label{sec:extremal}
+
+The unweighted argument has lost all information on $h$ at
+$B=q(q-1)$. Corollary~\ref{thm:incidence} gives the line through
+the two exact values at $G=\{g\}$ and $G=\PG$. It also determines
+when a proper subfamily can lie on this line.
+
+\begin{theorem}[Deficit bound]\label{thm:envelope}
+For a family satisfying \eqref{eq:diam}--\eqref{eq:block}, let
+$G=G(S-D)$, $h=|\Gamma(G)|-(q+1)$. Then
+\begin{equation}\label{eq:envelope}
+                  Q(E-|S|)\ge \Delta h.
+\end{equation}
+Equality holds precisely when $S=D+\CC(G)$ and either $|G|=1$
+or $G=\PG$.
+\end{theorem}
+\begin{proof}
+At the origin, first consider $\CC(G)$ itself. Rearranging
+\eqref{eq:count} gives
+\begin{align*}
+ Q(E-|\CC(G)|)-\Delta h
+        &=(q-1)\bigl((q^3-q-1)h-Q(t-1)\bigr).
+\end{align*}
+The right side is nonnegative by Corollary~\ref{thm:incidence}.
+It vanishes precisely when $t=1$ or $t=q^3-q$.
+By Proposition~\ref{thm:sharp} and $G\subseteq\PG$, the latter
+case means $G=\PG$. Theorem~\ref{thm:completion} shows that replacing
+$\CC(G)$ by $S-D$ can only increase the deficit, strictly so for
+a proper subset. Translation preserves cardinality.
+\end{proof}
+
+\begin{lemma}\label{lem:dimensions}
+If some $n_i\ge2$, then $B\ge q(q-1)$, strictly if some $n_i\ge3$.
+If all remaining dimensions are one, including the empty case, then $B=0$.
+For integer $B$, $\Delta$ is positive when $B\ge(q-1)^2$ and
+negative when $B<(q-1)^2$.
+\end{lemma}
+\begin{proof}
+Every summand of $B$ is nonnegative and one with $n_i\ge2$
+contributes at least $q^2-q$, or at least $q^3-q$ if $n_i\ge3$.
+A one-dimensional factor contributes
+zero. In \eqref{eq:E}, if $B-(q-1)^2$ is negative, it is at most
+$-1$ and $Q>q-1$. The other case gives $\Delta\ge q-1>0$.
+\end{proof}
+
+\begin{proposition}[Two possible endpoints]\label{thm:local}\label{thm:full}
+Under \eqref{eq:diam}--\eqref{eq:block}, for $B\ge(q-1)^2$ the maximum is $E$ and equality requires a
+completed singleton. For $B<(q-1)^2$ the maximum is $E-\Delta$
+and equality requires the completion of all projectivities.
+\end{proposition}
+\begin{proof}
+The variable $h$ ranges between $0$ and $Q$. For positive $\Delta$,
+\eqref{eq:envelope} gives $|S|\le E$, with equality only for $h=0$
+and a completed family. By Lemma~\ref{lem:graph}, $h=0$ is exactly
+the singleton case. For negative $\Delta$,
+$Q(E-|S|)\ge\Delta h\ge\Delta Q$. Equality with $|S|=E-\Delta$
+requires $h=Q$ and equality in Theorem~\ref{thm:envelope}. This
+excludes the singleton and forces the full family.
+Both endpoint completions satisfy the hypotheses by
+Theorem~\ref{thm:completion}. The singleton gives $E$ and the
+full set of projectivities gives $E-\Delta$ by
+Theorem~\ref{thm:count} and Proposition~\ref{thm:sharp}.
+\end{proof}
+
+\subsection{Stability outside the singleton completions}
+
+For $G=G(S-D)$ as in Theorem~\ref{thm:envelope}, the following
+equivalence identifies the families we must compare.
+\begin{lemma}\label{lem:container}
+Under \eqref{eq:diam}--\eqref{eq:block}, for $g\in\PG$,
+\[
+ S\subseteq D+\CC(\{g\})\quad\Longleftrightarrow\quad G=\{g\}.
+\]
+In particular such a container, when it exists, is unique.
+\end{lemma}
+\begin{proof}
+Inclusion implies that every observed label belongs to $\{g\}$.
+There is at least one by noncentrality. The converse follows by
+applying Theorem~\ref{thm:completion} to $S-D$.
+\end{proof}
+
+\begin{theorem}[Deficit for two or more labels]\label{thm:multi-deficit}
+Under \eqref{eq:diam}--\eqref{eq:block}, suppose $t=|G|\ge2$.
+Across the horizontal distance $d$ between the two endpoints,
+the cost is $dB$ and the gain is $(q-1)p$. Write
+$\Lambda=dB-(q-1)p$ for the net loss. With $E_2=E-\mu B+(q-1)$, including
+when $B=0$, we have
+\begin{equation}\label{eq:multi-deficit}
+                d(E_2-|S|)\ge\Lambda(h-\mu).
+\end{equation}
+Equality holds exactly when $S=D+\CC(G)$ and either
+$(h,t)=(\mu,2)$ or $G=\PG$.
+\end{theorem}
+\begin{proof}
+For the completion, \eqref{eq:count} gives
+\[
+ d(E_2-|\CC(G)|)-\Lambda(h-\mu)
+   =(q-1)\bigl(p(h-\mu)-d(t-2)\bigr).
+\]
+Theorem~\ref{thm:multiple} bounds the right side and gives both
+equality cases. A proper subset of the completion increases the
+left side strictly since $d>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}]
+By Lemma~\ref{lem:container}, exclusion from all singleton
+completions means $t\ge2$. We have $p<qd$ by the calculation
+in Proposition~\ref{thm:second} for $q\ge3$ and by $p=d=4$ for $q=2$.
+Thus $B\ge q(q-1)$ gives both $\Lambda>0$ and $\mu B>q-1$.
+By \eqref{eq:multi-deficit} and $h\ge\mu$, we have $|S|\le E_2<E$.
+Equality with $E_2$ requires $h=\mu$ and
+equality in \eqref{eq:multi-deficit}. This excludes the full
+endpoint because $\mu<Q$. We are left with the completion of
+two labels differing at exactly $\mu$ inputs, and every such
+completion works by Theorem~\ref{thm:completion} and
+\eqref{eq:count}. Proposition~\ref{prop:pair} provides an example.
+Hence a family with at least $E_2+1$ points has just one label
+and its container is unique by Lemma~\ref{lem:container}. The example
+shows that $E_2$ points do not suffice.
+\end{proof}
+
+The line for all nonempty arrays gives a sufficient condition on its own.
+
+\begin{corollary}[Containment near the maximum]\label{cor:stability}
+Under \eqref{eq:diam}--\eqref{eq:block}, if some $n_i\ge2$ and
+\begin{equation}\label{eq:close}
+                    Q(E-|S|)<\Delta\mu,
+\end{equation}
+then exactly one singleton
+completion at the chosen origin and in the chosen coordinates contains $S$.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:dimensions}, $\Delta>0$. Equations
+\eqref{eq:close} and \eqref{eq:envelope} imply $h<\max\{2,q-1\}$, so
+Lemma~\ref{lem:graph} forces $G(S-D)=\{g\}$. The required inclusion
+is Theorem~\ref{thm:completion}. Any other containing singleton
+completion would have to contain the observed label $g$.
+\end{proof}
+
+\subsection{Origins and bases}
+
+\begin{lemma}\label{lem:axes}\label{lem:transport}
+The results hold after arbitrary independent invertible linear
+changes on the factors and translation. More generally, let $A$
+be any additive bijection of the tensor space with $A(\Sigma)=\Sigma$.
+In \eqref{eq:block} replace $T$ by $A(T)$, and read every completion
+in the conclusions as $D+A(\CC(G))$. Then the bounds and equality
+criteria hold with labels read in the inverse coordinates.
+\end{lemma}
+\begin{proof}
+On each factor an invertible linear transformation acts on the
+vectors obtained by fixing all the other indices. For a product
+tensor each such vector is a scalar multiple of the same factor.
+Linearity replaces that factor by its image, and applying the
+inverse reverses this step. These transformations are additive
+bijections preserving the simple cone in both directions, as are
+their finite compositions.
+
+For any $A$ as stated, transport $S$ by the inverse of
+$X\mapsto A(X)+D$. A difference becomes $A(X-Y)$ in the forward
+coordinates. Additivity and preservation of the cone give the
+equivalence of membership in $\Sigma+\Sigma$. Centers correspond
+under the same bijection, and cardinalities agree.
+The transported block condition is exactly the one at the origin.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:single} and~\ref{thm:all}]
+Combine Lemma~\ref{lem:dimensions} and Proposition~\ref{thm:local}
+in the coordinates of Lemma~\ref{lem:axes}.
+\end{proof}
+
+\subsection{Comparing dimensions}
+
+\begin{corollary}\label{cor:no-tie}
+The singleton size $E$ differs from $q^{2m}$ for every positive
+integer $m$. For a fixed total
+$H=(q^r-q)+(q^s-q)+B$, let $E_{r,s}$ denote the expression
+\eqref{eq:E} with $B=H-(q^r-q)-(q^s-q)$. For $r\le u$ and $s\le v$,
+\[
+ E_{r,s}-E_{u,v}=(q^2-1)\bigl((q^u-q^r)+(q^v-q^s)\bigr)\ge0,
+\]
+with equality precisely when $r=u$ and $s=v$.
+\end{corollary}
+\begin{proof}
+Modulo $q$, the expression for $E$ has residue $-1$ and $q^{2m}$
+has residue zero. The difference formula follows by subtraction.
+Both powers increase strictly with their exponents since $q\ge2$.
+\end{proof}
+
+\section{Comparing a nonlinear family and a linear space}\label{sec:examples}
+
+We first illustrate sharp stability at the smallest boundary case.
+We then compare the block maximum with a linear space in the same
+ambient space. Two questions arise. Which construction is larger?
+When can the linear space itself meet the block condition?
+
+\subsection{Stability for three binary planes}
+
+\begin{corollary}\label{cor:binary}
+For three two-dimensional factors over the binary field, the maximum
+in Theorem~\ref{thm:single} is $23$. Under
+\eqref{eq:diam}--\eqref{eq:block}, every set of at least $21$ points
+is contained in a unique singleton completion for the given block and
+origin. The threshold is sharp. The completion using all projectivities
+has only $16$ points.
+\end{corollary}
+\begin{proof}
+Here $B=2=q(q-1)$, $Q=6$, $E=23$ and $\Delta=7$.
+Theorem~\ref{thm:threshold} gives $E_2=23-4+1=20$ and the
+threshold $21$. The translation pair of Proposition~\ref{prop:pair}
+has $t=h=2$. Its $20$-point completion lies in no singleton
+completion in these coordinates and at this origin. The full
+endpoint gives $E-\Delta=16$.
+\end{proof}
+
+Figure~\ref{fig:binary} compares the bounds on the number of labels
+and the size of the family as the number of extra cells increases.
+The bound for at least two labels joins the example of size $20$ to the full
+completion of size $16$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.83cm,y=0.54cm,font=\small,>=Stealth]
+ \draw[->] (0,0)--(6.65,0) node[right] {$h$};
+ \draw[->] (0,0)--(0,6.9) node[above] {$t$};
+ \draw[black!45,densely dotted] (0,6)--(6,6)--(6,0);
+ \draw[thick,dashed,ink] (0,1)--(6,6);
+ \draw[very thick,rust] (2,2)--(6,6);
+ \fill[ink] (0,1) circle (2pt) (6,6) circle (2pt);
+ \node[left] at (0,1) {$1$};
+ \node[left] at (0,6) {$6$};
+ \node[below] at (0,0) {$0$};
+ \node[below] at (6,0) {$6$};
+ \draw[thick,fill=white] (2,2) circle (2.2pt) node[below left] {$(2,2)$};
+ \node at (1.95,4.7) {$6(t-1)\le5h$};
+ \node at (4,1.7) {$t\le h$};
+ \begin{scope}[xshift=7.2cm]
+   \draw[->] (0,0)--(6.65,0) node[right] {$h$};
+   \draw[->] (0,0)--(0,6.9) node[above] {$|S|$};
+   \draw[black!45,densely dotted] (0,1)--(6,1)--(6,0);
+   \draw[thick,dashed,ink] (0,6)--(6,1);
+   \draw[very thick,rust] (2,{1+20/7})--(6,1);
+   \draw (0,{1+25/7})--(-.12,{1+25/7}) node[left] {$21$};
+   \fill[rust] (0,6) circle (2pt) (6,1) circle (2pt);
+   \node[left] at (0,6) {$23$};
+   \node[left] at (0,1) {$16$};
+   \node[below] at (0,0) {$0$};
+   \node[below] at (6,0) {$6$};
+   \draw[thick,fill=white] (2,{1+20/7}) circle (2.2pt) node[below left] {$(2,20)$};
+   \node at (4,5.55) {$6(23-|S|)\ge7h$};
+   \node at (1.85,1.85) {$|S|\le22-h$};
+ \end{scope}
+\end{tikzpicture}
+\caption{Bounds for the binary $2\times2\times2$ case, with a truncated
+vertical axis on the right. Dashed lines apply to all nonempty label
+sets. Solid lines apply when there are at least two labels. Open
+circles mark the two-label completion of size $20$. Each line is
+attained at its endpoints only.}
+\label{fig:binary}
+\end{figure}
+
+\subsection{Two constructions in the same space}
+
+Over a finite field of order $q$, the nonlinearity of the
+singleton completions persists under every change of coordinates
+allowed in Lemma~\ref{lem:axes}.
+
+\begin{proposition}\label{prop:affine}
+For every nonempty proper subset $G\subsetneq\PG$, the family
+$D+A(\CC(G))$ fails to be closed under $(X,Y,Z)\mapsto X+Y-Z$.
+In particular, no singleton completion is an affine subspace.
+\end{proposition}
+\begin{proof}
+Choose an invertible matrix whose label is missing. Splitting it
+by columns writes it as a sum of two simple points in the base set.
+Both points and zero belong to $\CC(G)$, but their sum has the
+missing label and lies outside $\CC(G)$. Taking their images and
+the image of zero under $X\mapsto D+A(X)$ gives the desired triple
+by additivity. A singleton omits a label by Proposition~\ref{prop:pair}.
+\end{proof}
+
+For comparison let $V$ consist of the tensors with the first two
+columns of the base slice free and all other entries zero.
+In the square case, transposing the space in the proof of
+\cite[Proposition~47, p.~13]{Ravagnani} with maximum rank two
+gives this base slice.
+
+\begin{proposition}\label{prop:linear}
+For all dimensions as in Section~\ref{sec:question}, $V$ is a
+noncentral linear space of rank diameter at most two and size
+$q^{2r}$.
+\end{proposition}
+\begin{proof}
+The two columns vary independently, and all linear combinations
+are taken column by column. Every difference splits along the two
+columns into a sum of two simple tensors. If $V$ had a center, its
+designated $2\times2$ block $(z_{ij})$ would have to satisfy
+\[
+  H(a,b)=(a-z_{11})(b-z_{22})-z_{12}z_{21}=0
+       \qquad(a,b\in\FF),
+\]
+by testing the diagonal matrices with entries $a,b$.
+The alternating sum $H(1,1)-H(1,0)-H(0,1)+H(0,0)=1$
+contradicts this.
+\end{proof}
+
+\begin{theorem}[Three equal dimensions]\label{thm:comparison}\label{prop:outside}
+Suppose there are three factors, all of dimension $m\ge2$.
+The maximum $E$ in Theorem~\ref{thm:single} and the size of $V$
+satisfy
+\[
+ \begin{array}{lll}
+ E>q^{2m} &\text{if}& m=2 \ \text{or}\ (q,m)=(2,3),\\
+ E<q^{2m} &\text{if}& m\ge4 \ \text{or}\ (m=3\ \text{and}\ q\ge3).
+ \end{array}
+\]
+\end{theorem}
+\begin{proof}
+Substituting $r=s=m$ and $B=q^m-q$ in \eqref{eq:E} gives
+\[
+             E=(q+1)(q+2)q^m-2q^2(q+1)-1 .
+\]
+For $m=2$ the difference $E-q^4=q^3-1$ is positive, and for
+$(q,m)=(2,3)$ we obtain $71>64$. In every remaining case the
+coefficient $(q+1)(q+2)$ is at most $q^m$. Indeed, it is at most
+$q^3$ for $q\ge3$ and at most $q^4$ for $q\ge2$. The subtracted
+terms give strict inequality.
+\end{proof}
+
+\subsection{A test independent of size}
+
+When $|V|>E$, Theorem~\ref{thm:single} already excludes a common
+block for $V$ in the three-factor setting above. The smaller
+examples require a separate argument. The decisive feature is
+whether we can vary a row while reserving two others for a
+nonsingular minor.
+
+\begin{theorem}\label{thm:support}
+In the general dimensions of Section~\ref{sec:question},
+$V-D\subseteq\Sigma\cup A(T)$ for some $D$ and some $A$ as in
+Lemma~\ref{lem:axes} if and only if $r=2$.
+\end{theorem}
+\begin{proof}
+For $r=2$, $V=T$ in the original coordinates. Suppose $r\ge3$
+and such $A,D$ exist. Fix two distinct rows $i,j$. If $W\in V$
+vanishes on both rows, choose $X\in V$ so that the first two
+columns of $X-D$ on those rows form the identity matrix. We can
+do this whatever the entries of $D$. In the base slice we have
+\[
+ (X-D)_{\{i,j\},\{1,2\}}
+   =(X+W-D)_{\{i,j\},\{1,2\}}
+   =\begin{pmatrix}1&0\\0&1\end{pmatrix}.
+\]
+The tensors $X-D$ and $X+W-D$ are therefore nonsimple. By
+assumption they both belong to $A(T)$. Their
+difference $W$ belongs to $A(T)$ by additivity.
+
+Now split any member of $V$ into its first row, its second row
+and the remaining rows. Each part vanishes on at least two rows.
+Choosing the pair separately for each part, we conclude that all
+three lie in $A(T)$. This gives $V\subseteq A(T)$,
+contradicting $q^{2r}>q^4=|A(T)|$.
+\end{proof}
+
+Table~\ref{tab:sizes} separates the two comparisons over the binary
+field. In dimension three the linear family is smaller and already
+lies outside the common block condition. Neither comparison gives
+an upper bound for arbitrary families satisfying only
+\eqref{eq:diam} and \eqref{eq:nc}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}crrc@{}}
+\toprule
+$m$ & $E$ & $|V|$ & Can $V$ satisfy \eqref{eq:block} in some coordinates?\\
+\midrule
+2 & 23 & 16 & Yes\\
+3 & 71 & 64 & No\\
+4 & 167 & 256 & No\\
+\bottomrule
+\end{tabular}
+\caption{Three equal factors over $\mathbb F_2$. The last column
+allows every origin and every map in Lemma~\ref{lem:axes}.}
+\label{tab:sizes}
+\end{table}
+
+\section{Formal verification}\label{sec:lean}
+
+In the namespace \lean{FiniteFieldTensorExtrema}, an array is a finite
+set of bijections between two finite types. The inequalities use
+$\ZZ$ to avoid truncation in expressions such as $E-Bh$.
+
+For tensors, the first two axes use index types
+\lean{Option (Option R)} and \lean{Option (Option C)}. The two
+distinguished coordinates are \lean{none} and \lean{some none}.
+Every remaining axis has indices of the form \lean{Option (U i)}
+and distinguished coordinate \lean{none}. This representation
+lets the unused parts of the axes be empty. A tensor is represented by a function
+of the first index, the second index and the tuple of remaining
+indices. When there are no remaining factors,
+\lean{emptyMatrix} identifies the tensor with its base slice and
+\lean{empty\_simple} identifies simple tensors with outer products.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Selected Lean declarations\\
+\midrule
+Theorem~\ref{thm:multiple} &
+ \lean{multiple\_line}, \lean{second\_line}, \lean{binary\_line}\\
+Corollary~\ref{thm:incidence} &
+ \lean{compare\_lines}, \lean{sharp\_graph}, \lean{graph\_ceiling}\\
+Theorem~\ref{thm:threshold} &
+ \lean{Chart.multiple\_max}, \lean{Chart.exact\_threshold}\\
+Proposition~\ref{prop:pair} &
+ \lean{minimum\_pair}, \lean{Chart.pair\_example}\\
+Theorem~\ref{thm:multi-deficit} &
+ \lean{Chart.multiple\_deficit}\\
+Lemma~\ref{lem:weight} &
+ \lean{Incidence.point\_bound}\\
+Lemma~\ref{lem:projectivities}, Proposition~\ref{thm:sharp} &
+ \lean{PLine.proj\_eq\_iff}, \lean{sharp\_example}\\
+Theorem~\ref{lem:compatible} &
+ \lean{single\_compatible}, \lean{compatible\_iff}, \lean{leaf\_two}\\
+Theorem~\ref{thm:completion} &
+ \lean{completion\_nc}, \lean{local\_cover}, \lean{fixed\_labels}\\
+Theorem~\ref{thm:count} &
+ \lean{count\_completion}\\
+Theorem~\ref{thm:envelope}, Corollary~\ref{cor:stability} &
+ \lean{Chart.deficit}, \lean{Chart.stability}\\
+Theorems~\ref{thm:single} and~\ref{thm:all} &
+ \lean{Chart.single\_case}, \lean{Chart.all\_case}, \lean{Chart.construction}\\
+Corollary~\ref{cor:binary} &
+ \lean{binary\_boundary}, \lean{binary\_twenty}\\
+Propositions~\ref{prop:affine} and~\ref{prop:linear} &
+ \lean{Chart.not\_affine}, \lean{column\_subspace}, \lean{linear\_example}\\
+Theorem~\ref{thm:comparison} &
+ \lean{three\_sign}, \lean{compare\_families}, \lean{equal\_binary}\\
+Theorem~\ref{thm:support} &
+ \lean{Chart.spare\_rows}, \lean{column\_support\_iff}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The block condition is \lean{Chart.supported}. The project uses Lean~4.35.0 and Mathlib at commit
+\lean{56a005855ea17e0b0958f73ec801ae140b0a1679}. Run \lean{lake build}
+and \lean{lake env lean checks/Verify.lean} from the project root
+to check the development and inspect types and axiom dependencies.
+The proofs use no external enumeration or solver certificates.
+
+The project repository is
+\href{https://github.com/ixixi/finite-field-tensor-extrema}{\texttt{ixixi/finite-field-tensor-extrema}}.
+
+\appendix
+\section{A weighted bound at a single cell}\label{sec:appendix}
+
+For an alternative proof of \eqref{eq:sharp}, we want every member
+$g$ other than a reference permutation $f$ to contribute the same
+amount. With $k$ agreements it uses $q+1-k$ cells off the graph
+of $f$. Giving each such cell weight $W(k)$, we therefore ask for
+\[
+             (q+1-k)W(k)=(q-1)Q\qquad(k=0,1,2).
+\]
+The normalization gives integer weights. A quadratic interpolant
+in the form adapted to counting is
+\[
+             W(k)=q(q-1)+(q-1)k+k(k-1).
+\]
+The last two terms count individual agreements and ordered pairs
+of distinct agreements with their respective weights.
+
+\enlargethispage{\baselineskip}
+The estimate at one cell works for any bijection $f:I\to J$,
+even if $f\notin G$. Let $k(g)$ count its agreements with $g$.
+For $y\ne f(x)$ a graph through $(x,y)$ must disagree with $f$
+at two inputs, leaving the $q-1$ possibilities in Figure~\ref{fig:cell}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.56cm,y=0.56cm,font=\small]
+ \fill[ink!9] (0,0) rectangle (5,5);
+ \fill[white] (1,0) rectangle (2,5);
+ \fill[white] (3,0) rectangle (4,5);
+ \foreach \i in {0,...,5} {\draw[thin,black!40] (\i,0)--(\i,5) (0,\i)--(5,\i);}
+ \foreach \i in {0,1,2,3,4} {
+    \draw[line width=1pt,ink] (\i+0.5,\i+0.5) circle (0.16);
+ }
+ \foreach \i in {1,3} {
+    \draw[rust,line width=0.9pt] (\i+.25,\i+.25)--(\i+.75,\i+.75)
+       (\i+.25,\i+.75)--(\i+.75,\i+.25);
+ }
+ \fill[rust] (1.5,3.5) circle (0.17);
+ \draw[densely dashed,rust] (1.5,1.5)--(1.5,3.5)--(3.5,3.5);
+ \node[below] at (1.5,0) {$x$};
+ \node[below] at (3.5,0) {$f^{-1}(y)$};
+ \node[left] at (0,3.5) {$y$};
+ \begin{scope}[xshift=4cm]
+   \draw[ink,line width=1pt] (0,4.25) circle (.16);
+   \node[right] at (.45,4.25) {Cell of the reference permutation $f$};
+   \fill[rust] (0,2.95) circle (.17);
+   \node[right] at (.45,2.95) {Prescribed extra cell $(x,y)$};
+   \draw[rust,line width=0.9pt] (-.22,1.43)--(.22,1.87) (-.22,1.87)--(.22,1.43);
+   \node[right] at (.45,1.65) {Impossible agreement};
+   \fill[ink!9] (-.3,.05) rectangle (.3,.65);
+   \draw[ink!40] (-.3,.05) rectangle (.3,.65);
+   \node[right] at (.45,.35) {Input still available for agreement};
+ \end{scope}
+\end{tikzpicture}
+\caption{An illustrative five-symbol board, with inputs in columns.
+A graph passing through the solid dot must miss both crossed cells
+of $f$. In column $x$ its image is already fixed. In column
+$f^{-1}(y)$ the image $y$ has already been used.}
+\label{fig:cell}
+\end{figure}
+
+\begin{lemma}[Weight at a cell]\label{lem:weight}
+For every cell $(x,y)$ with $y\ne f(x)$,
+\begin{equation}\label{eq:cell}
+              \sum_{g\in G:\ g(x)=y} W(k(g))
+                   \le (q-1)(q^3-q-1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At this cell the constant term contributes at most $q^2(q-1)^2$
+by Lemma~\ref{lem:graph}. Let $A=I\setminus\{x,f^{-1}(y)\}$.
+For $z\in A$ write $G_z$ for those graphs through $(x,y)$
+agreeing with $f$ at $z$. There are at most $q-1$ members of
+$G_z$, by choosing the image of a third input.
+Moreover
+\[
+ \sum_{g\in G_z}(k(g)-1)\le q-2.
+\]
+Indeed, every further match is at some $w\in A\setminus\{z\}$.
+Each such $w$ fixes a third image and occurs at most once.
+This counts ordered pairs of distinct agreements when summed over $z$.
+Consequently the total weight is at most
+\[
+ q^2(q-1)^2+\sum_{z\in A}\bigl((q-1)^2+(q-2)\bigr)
+       =(q-1)(q^3-q-1).\qedhere
+\]
+\end{proof}
+
+\begin{proof}[A second proof of \eqref{eq:sharp}]
+Now choose $f\in G$. Each $g\ne f$ agrees with $f$ in at most
+two places, so its total contribution is
+$(q+1-k(g))W(k(g))=(q-1)Q$. Summing \eqref{eq:cell} over the $h$
+extra cells gives $(t-1)(q-1)Q\le h(q-1)(q^3-q-1)$, as required
+after cancelling $q-1$.
+\end{proof}
+
+\paragraph{Acknowledgments and AI assistance.}
+The author thanks the contributors to Lean and Mathlib.
+OpenAI Codex (GPT-6.3 Astra) assisted with the mathematical
+development, including the incidence bounds and the block test,
+the Lean formalization, verification, literature searches, drafting,
+internal review and preparation of the figures.
+
+\begin{thebibliography}{9}
+\small
+\item[]\hspace*{-\leftmargin}\parbox[t]{\dimexpr\linewidth+\leftmargin\relax}{%
+For works with an arXiv link, all numbered references are to the indicated arXiv version.}
+\bibitem{Bereg}
+S. Bereg, Z. Miller, L. G. Mojica, L. Morales and I. H. Sudborough,
+\emph{New lower bounds for permutation arrays using contraction},
+\href{https://doi.org/10.1007/s10623-019-00607-y}{Des. Codes Cryptogr.
+\textbf{87} (2019), 2105--2128}.
+\href{https://arxiv.org/abs/1804.03768v3}{arXiv:1804.03768v3}.
+
+\bibitem{Byrne}
+E. Byrne and G. Cotardo,
+\emph{Tensor codes and their invariants},
+\href{https://doi.org/10.1137/22M1487734}{SIAM J. Discrete Math.
+\textbf{37} (2023), 1988--2015}.
+\href{https://arxiv.org/abs/2112.08100v1}{arXiv:2112.08100v1}.
+
+\bibitem{Ding}
+C. Ding, F.-W. Fu, T. Kl\o ve and V. K.-W. Wei,
+\emph{Constructions of permutation arrays},
+\href{https://doi.org/10.1109/18.992812}{IEEE Trans. Inform. Theory
+\textbf{48} (2002), 977--980}.
+
+\bibitem{Hilton}
+A. J. W. Hilton and E. C. Milner,
+\emph{Some intersection theorems for systems of finite sets},
+\href{https://doi.org/10.1093/qmath/18.1.369}{Quart. J. Math. Oxford
+Ser. (2) \textbf{18} (1967), 369--384}.
+
+\bibitem{Ravagnani}
+A. Ravagnani, \emph{Rank-metric codes and their duality theory},
+\href{https://doi.org/10.1007/s10623-015-0077-3}{Des. Codes Cryptogr.
+\textbf{80} (2016), 197--216}.
+\href{https://arxiv.org/abs/1410.1333v3}{arXiv:1410.1333v3}.
+\end{thebibliography}
+
+\end{document}

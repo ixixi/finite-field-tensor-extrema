@@ -1,0 +1,13 @@
+module
+public import FiniteFieldTensorExtrema.Comparison
+public import FiniteFieldTensorExtrema.Local
+public import FiniteFieldTensorExtrema.SharpLocal
+public import FiniteFieldTensorExtrema.Transport
+public import FiniteFieldTensorExtrema.Rigidity
+public import FiniteFieldTensorExtrema.Linear
+public import FiniteFieldTensorExtrema.Boundary
+public import FiniteFieldTensorExtrema.Multiple
+public import FiniteFieldTensorExtrema.ColumnSupport
+public import FiniteFieldTensorExtrema.EqualSizes
+public import FiniteFieldTensorExtrema.MatrixCase
+public import FiniteFieldTensorExtrema.Nonlinear
