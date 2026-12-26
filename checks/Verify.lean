@@ -1,3 +1,5 @@
+module
+
 import FiniteFieldTensorExtrema
 
 #check FiniteFieldTensorExtrema.base

@@ -1,0 +1,23 @@
+{
+  "challenge_module": "OccupancyReview.Challenge",
+  "solution_module": "OccupancyReview.Solution",
+  "theorem_names": [
+    "OccupancyReview.multiple",
+    "OccupancyReview.nonempty",
+    "OccupancyReview.pair_cells",
+    "OccupancyReview.endpoints",
+    "OccupancyReview.completion_size",
+    "OccupancyReview.maximum",
+    "OccupancyReview.threshold",
+    "OccupancyReview.exceptions",
+    "OccupancyReview.pair_outside",
+    "OccupancyReview.full",
+    "OccupancyReview.comparison",
+    "OccupancyReview.column_support"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,238 @@
+version: v0.4
+project:
+  name: Sharp Occupancy Bounds for Permutation Arrays and Tensor Families with a Common Block
+  description: >-
+    Consider t permutations of q+1 symbols with q ≥ 2 and at most two
+    agreements per pair. Write q+1+h for the number of cells covered by
+    their graphs.
+    We give sharp linear bounds relating t and h with separate equality
+    classifications for t ≥ 2 and t ≥ 1. Projectivities realize the endpoints
+    over finite fields. We apply these bounds to noncentral tensor families
+    of rank diameter at most two. Relative to a fixed origin all nonsimple
+    points must lie in one prescribed two-by-two matrix block. We classify
+    the maximizers and, when a further factor has dimension at least two,
+    the largest families outside every maximizer. We find the exact threshold
+    for unique containment. For three equal dimensions m ≥ 2, the block
+    maximum exceeds the size of the two-column linear space exactly when
+    m = 2 or (q,m) = (2,3). In general dimensions this space admits a
+    common block at some origin and in some coordinates exactly when
+    the first dimension is two. The unrestricted maximum is outside the scope of these results.
+  authors: [Yuri Odagiri]
+  responsible_maintainers: [Yuri Odagiri]
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05D05, 15A69, 05B25]
+
+sources:
+  - title: Sharp Occupancy Bounds for Permutation Arrays and Tensor Families with a Common Block
+    authors: [YURI ODAGIRI]
+    id: https://doi.org/10.5281/zenodo.25648259
+    type: paper
+    location: Theorems 1.1, 1.3 to 1.5, 5.5, 7.4, 7.5, Corollary 1.2 and Section 3
+    relationship: formalizes
+    license: CC-BY-4.0
+    note: >-
+      Version 1.0.0. Section 8 identifies the formalization. The same
+      preprint is available at https://hexagonmath.org/abs/2612.08204v1.
+  - title: Constructions of permutation arrays
+    authors: [C. Ding, F.-W. Fu, T. Kløve, V. K.-W. Wei]
+    id: https://doi.org/10.1109/18.992812
+    type: paper
+    location: Theorem 1
+    relationship: background
+    note: Projection bound for permutation arrays.
+  - title: New lower bounds for permutation arrays using contraction
+    authors: [S. Bereg, Z. Miller, L. G. Mojica, L. Morales, I. H. Sudborough]
+    id: https://arxiv.org/abs/1804.03768v3
+    type: paper
+    location: Theorem 1 and Section 3
+    relationship: background
+    note: The full projective array attains the classical maximum. The Lean development proves the endpoint directly.
+  - title: Some intersection theorems for systems of finite sets
+    authors: [A. J. W. Hilton, E. C. Milner]
+    id: https://doi.org/10.1093/qmath/18.1.369
+    type: paper
+    location: Page 369, equation (3)
+    relationship: background
+    note: The analogous question of containment in a largest family of intersecting sets.
+  - title: Tensor codes and their invariants
+    authors: [E. Byrne, G. Cotardo]
+    id: https://arxiv.org/abs/2112.08100v1
+    type: paper
+    location: Section 1
+    relationship: background
+    note: Linear tensor codes and anticodes.
+  - title: Rank-metric codes and their duality theory
+    authors: [A. Ravagnani]
+    id: https://arxiv.org/abs/1410.1333v3
+    type: paper
+    location: Proposition 47
+    relationship: background
+    note: Context for the two-column linear example.
+
+related_formalizations:
+  - id: https://github.com/ixixi/finite-field-tensor-extrema/tree/b3570d827556f60383e6991a89ec3a2f82fc1f10
+    relationship: builds-on
+    note: >-
+      Earlier revision of the same project containing the complete proof
+      library. The comparison modules present the projective labels by their
+      homogeneous graph equations and completions by their compatibility
+      property. Priority and first formalization are undetermined.
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: [GPT-6.3 Astra]
+      tool_setup: Lean 4.35.0 with Lake and Mathlib at 56a005855ea17e0b0958f73ec801ae140b0a1679.
+  notes: >-
+    Yuri Odagiri directed the research and is responsible for the project.
+    AI generated most of the manuscript and the Lean formalization.
+    OpenAI Codex assisted with the incidence bounds, common block test,
+    Lean proofs, testing, literature
+    checks, internal review, manuscript, figures and comparison modules.
+review:
+  status: agent-reviewed
+  reviewers: [OpenAI Codex (GPT-6.3 Astra)]
+  notes: >-
+    Independent agents reviewed the mathematics, manuscript and Lean
+    evidence in the published revision. Yuri Odagiri checked and understood
+    parts of the paper.
+    Only AI agents reviewed the Lean content. The author has not personally
+    checked the Lean formalization. No independent human peer review is claimed.
+
+alignment:
+  namespace: OccupancyReview
+  statements:
+    - source: Theorem 1.1
+      lean: OccupancyReview.multiple
+      module: OccupancyReview.Solution
+      status: proved
+      note: The two finite symbol sets may differ. Both have size q+1. The sharp endpoints include q = 2.
+    - source: Corollary 1.2
+      lean: OccupancyReview.nonempty
+      module: OccupancyReview.Solution
+      status: proved
+      note: The nonempty case includes the singleton endpoint and characterizes both equality cases.
+    - source: Theorem 1.4, pair interpretation in Section 6
+      lean: OccupancyReview.pair_cells
+      module: OccupancyReview.Solution
+      status: proved
+      note: For a pair, graph occupancy beyond one graph equals the number of unequal images.
+    - source: Theorem 1.1, Propositions 3.2 and 3.3
+      lean: OccupancyReview.endpoints
+      module: OccupancyReview.Solution
+      status: proved
+      note: The complete projective array and a closest pair both exist over every finite field.
+    - source: Theorem 5.5 and Theorem 1.3
+      lean: OccupancyReview.completion_size
+      module: OccupancyReview.Solution
+      status: proved
+      note: Every nonempty set of projectivities gives a supported, admissible family with the stated size.
+    - source: Theorem 1.3
+      lean: OccupancyReview.maximum
+      module: OccupancyReview.Solution
+      status: proved
+      note: A further nontrivial factor means some U i is nonempty. Both the classification and attainment hold in the same coordinates.
+    - source: Theorem 1.4
+      lean: OccupancyReview.threshold
+      module: OccupancyReview.Solution
+      status: proved
+      note: The threshold is sharp for every fixed origin and system of coordinates, with an integer parameter k.
+    - source: Theorem 1.4
+      lean: OccupancyReview.exceptions
+      module: OccupancyReview.Solution
+      status: proved
+      note: The exception hypothesis excludes containment in every singleton completion. Equality is equivalent to a closest pair completion.
+    - source: Theorem 1.4
+      lean: OccupancyReview.pair_outside
+      module: OccupancyReview.Solution
+      status: proved
+      note: Every such pair yields its stated cardinality and escapes all singleton completions, including when the remaining dimensions are trivial.
+    - source: Theorem 1.5
+      lean: OccupancyReview.full
+      module: OccupancyReview.Solution
+      status: proved
+      note: The zero-excess branch includes an empty list of remaining factors. The full completion realizes the unique maximum.
+    - source: Theorem 7.4
+      lean: OccupancyReview.comparison
+      module: OccupancyReview.Solution
+      status: proved
+      note: Three actual factors of the same dimension, an affine closure obstruction, and both strict size comparisons.
+    - source: Theorem 7.5
+      lean: OccupancyReview.column_support
+      module: OccupancyReview.Solution
+      status: proved
+      note: Existence of any admissible coordinates and origin for the two-column space is equivalent to first dimension two.
+
+status:
+  scope: >-
+    Comparator checks the twelve declarations listed below, including the
+    graph identity for pairs. Deliberate placeholders
+    occur only in the standalone Challenge.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &standard [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: OccupancyReview.multiple
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.nonempty
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.pair_cells
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.endpoints
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.completion_size
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.maximum
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.threshold
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.exceptions
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.pair_outside
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.full
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.comparison
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: OccupancyReview.column_support
+      file: OccupancyReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
