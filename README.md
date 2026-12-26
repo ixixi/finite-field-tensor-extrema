@@ -4,6 +4,8 @@ Yuri Odagiri · Preprint · 26 December 2026
 
 [Read the paper](paper/main.pdf) · [TeX source with figures](paper/main.tex) · [Lean declarations and axiom checks](checks/Verify.lean)
 
+[Version DOI 10.5281/zenodo.25648259](https://doi.org/10.5281/zenodo.25648259) · The preprint and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 In a completed tensor family over a field of order $q$, each class of invertible matrices adds $q-1$ points. A permutation records which pairs of directions the class forbids. Each newly occupied cell beyond the first graph costs a fixed number of simple points, so the overlap between permutations controls the size of the family.
 
 How many permutations can a small set of cells support? Consider $t$ permutations of $q+1$ symbols, with $q\ge 2$ an integer, such that any two distinct members agree in at most two places. Write the number of cells in the union of their graphs as $q+1+h$. Put $Q=q(q+1)$ and $\mu=\max\{2,q-1\}$. For $t\ge 2$ we prove
