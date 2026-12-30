@@ -1,34 +1,37 @@
 # Sharp Occupancy Bounds for Permutation Arrays and Tensor Families with a Common Block
 
-Yuri Odagiri · Preprint · 26 December 2026
+How large can a tensor family be if **no maximum family contains it**? For binary $2\times2\times2$ tensors under the conditions below, the maximum is 23. Every admissible family of 21 or more points lies in a unique maximizer, yet some 20-point families lie in none.
 
-[Read the paper](paper/main.pdf) · [TeX source with figures](paper/main.tex) · [Lean declarations and axiom checks](checks/Verify.lean)
+[Read the paper (PDF)](paper/main.pdf) · [TeX source with figures](paper/main.tex) · [Lean declarations and axiom checks](checks/Verify.lean)
 
-[Version DOI 10.5281/zenodo.25648259](https://doi.org/10.5281/zenodo.25648259) · [Hexagon 2612.08204v1](https://hexagonmath.org/abs/2612.08204v1) · [Formalization metadata](formalization.yaml)
+Fix an origin and coordinates over $\mathbb F_q$. Every pairwise difference must have ordinary tensor rank at most two, and no translate of the rank-at-most-one cone may contain the family. The **common block** condition puts every nonsimple point relative to the origin in one prescribed $2\times2$ matrix block, with a fixed nonzero vector in each remaining factor. The origin need not belong to the family.
 
-The Lean code and registration files are licensed under [Apache 2.0](LICENSE). The preprint and its TeX source remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+## How a permutation counts forbidden points
 
-In a completed tensor family over a field of order $q$, each class of invertible matrices adds $q-1$ points. A permutation of the projective line records which pairs of directions the class forbids. This permutation is the label of the class. Each newly occupied cell beyond the first graph costs a fixed number of simple points, so the overlap between permutations controls the size of the family.
+Consider a simple tensor with some remaining factor outside its fixed line. An invertible matrix in the block forbids certain pairs of directions in the two block planes if the difference is to have rank at most two. These pairs form the graph of a projectivity between two lines of $q+1$ points. Two matrices give the same graph exactly when they are scalar multiples. Completing a set of graphs means taking all these matrices and every simple tensor at rank distance at most two from each of them, then translating back by the fixed origin.
 
-How many permutations can a small set of cells support? Consider $t$ permutations of $q+1$ symbols, with $q\ge 2$ an integer, such that any two distinct members agree in at most two places. Write the number of cells in the union of their graphs as $q+1+h$. Put $Q=q(q+1)$ and $\mu=\max\{2,q-1\}$. For $t\ge 2$ we prove
+Each new graph adds $q-1$ matrices. The cost in simple tensors depends on **how many new cells the graph occupies**. How much can the graphs overlap?
 
-$$ (Q-\mu)(t-2)\le (q^3-q-2)(h-\mu). $$
+For any integer $q\ge2$, take $t\ge2$ permutations of $q+1$ symbols, any two agreeing in at most two places. Suppose their graphs cover $q+1+h$ cells. Put $Q=q(q+1)$ and $\mu=\max\{2,q-1\}$. Theorem 1.1 gives
 
-Equality holds precisely at $(h,t)=(\mu,2)$ and $(Q,q^3-q)$. For all $t\ge 1$ the bound becomes $Q(t-1)\le (q^3-q-1)h$, with the left endpoint replaced by $(0,1)$. Projectivities realize all three endpoints over every finite field.
+$$
+(Q-\mu)(t-2)\le(q^3-q-2)(h-\mu).
+$$
 
-For the application, fix an origin and coordinates in a tensor space over a finite field of order $q$. We consider sets with pairwise differences of tensor rank at most two that lie in no translate of the simple cone. Every nonsimple point relative to the origin must lie in one prescribed $2\times 2$ matrix block. We determine the maximum size and classify all maximizers under these hypotheses.
+Equality holds precisely at $(h,t)=(\mu,2)$ and $(Q,q^3-q)$. Allowing $t=1$ gives the bound $Q(t-1)\le(q^3-q-1)h$ with first endpoint $(0,1)$. Projectivities realize all three endpoints over every finite field.
 
-Write $r,s\ge2$ for the first two dimensions, $n_i\ge1$ for the remaining dimensions and $B=\sum_i(q^{n_i}-q)$. A completion with one label has size
+## The maximum and the containment threshold
 
-$$ E=(q+1)(q^r+q^s)-q^2(q+1)-1+QB. $$
+Let the first two dimensions be $r,s\ge2$ and the remaining dimensions $n_i\ge1$. Each extra cell costs $B=\sum_i(q^{n_i}-q)$ simple tensors. A single graph gives a completion of size
 
-The completion of $t\ge1$ labels with $h$ extra cells has size $E-Bh+(t-1)(q-1)$ by Theorem 5.5. If all remaining dimensions are one, including the case of no remaining factors, Theorem 1.5 gives a unique maximizer, the completion with every projectivity as a label.
+$$
+E=(q+1)(q^r+q^s)-q^2(q+1)-1+QB.
+$$
 
-Now suppose at least one remaining dimension is at least two. Theorem 1.3 identifies the maximizers as the completions with one label. The largest family contained in none of these maximizers has size
+Theorem 5.5 counts the completion of $t\ge1$ graphs as $E-Bh+(t-1)(q-1)$. Theorems 1.3–1.5 classify the extremizers.
 
-$$ E_2=E-\mu B+(q-1). $$
-
-Theorem 1.4 gives a sharp stability result. The exceptional families of size $E_2$ are precisely the completions of two projectivities differing at $\mu$ inputs. Every admissible set that satisfies the common block condition and has at least $E_2+1$ points lies in a unique maximizer for the fixed origin and coordinates. For three two-dimensional factors over the binary field, the maximum is 23, the threshold is 21 and a 20-point example attains the exceptional maximum.
+* If some $n_i\ge2$, precisely the single-graph completions attain the maximum $E$. Among families in no maximizer, the largest size is $E_2=E-\mu B+(q-1)$. Equality here holds precisely for completions of two projectivities differing at exactly $\mu$ inputs. Above $E_2$, every family lies in a unique maximizer for the fixed origin and coordinates.
+* If all remaining dimensions are one, or there are no remaining factors, $B=0$. Completing **all** projectivities gives the unique maximizer.
 
 ## Comparing two constructions
 
@@ -43,6 +46,14 @@ Theorem 7.4 shows that $E$ is larger exactly when $m=2$ or $(q,m)=(2,3)$. In eve
 | Dimension 4 | 167 | 256 | No |
 
 The unrestricted extremal problem remains outside the scope of this paper.
+
+## Version and licenses
+
+Yuri Odagiri · Preprint · 26 December 2026
+
+[Version DOI 10.5281/zenodo.25648259](https://doi.org/10.5281/zenodo.25648259) · [Hexagon 2612.08204v1](https://hexagonmath.org/abs/2612.08204v1) · [Formalization metadata](formalization.yaml)
+
+The Lean code and registration files are licensed under [Apache 2.0](LICENSE). The preprint and its TeX source remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Proof map
 
