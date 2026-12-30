@@ -12,7 +12,7 @@ Consider a simple tensor with some remaining factor outside its fixed line. An i
 
 Each new graph adds $q-1$ matrices. The cost in simple tensors depends on **how many new cells the graph occupies**. How much can the graphs overlap?
 
-For any integer $q\ge2$, take $t\ge2$ permutations of $q+1$ symbols, any two agreeing in at most two places. Suppose their graphs cover $q+1+h$ cells. Put $Q=q(q+1)$ and $\mu=\max\{2,q-1\}$. Theorem 1.1 gives
+For any integer $q\ge2$, take $t\ge2$ permutations of $q+1$ symbols, any two agreeing in at most two places. Suppose their graphs cover $q+1+h$ cells. Put $Q=q(q+1)$ and $\mu=\max\lbrace 2,q-1\rbrace$. Theorem 1.1 gives
 
 $$
 (Q-\mu)(t-2)\le(q^3-q-2)(h-\mu).
