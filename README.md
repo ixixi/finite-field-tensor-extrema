@@ -6,7 +6,7 @@ How large can a tensor family be if **no maximum family contains it**? For binar
 
 Fix an origin and coordinates over $\mathbb F_q$. Every pairwise difference must have ordinary tensor rank at most two, and no translate of the rank-at-most-one cone may contain the family. The **common block** condition puts every nonsimple point relative to the origin in one prescribed $2\times2$ matrix block, with a fixed nonzero vector in each remaining factor. The origin need not belong to the family.
 
-The Lean 4 proofs of the permutation bounds and the extremal results for families with a common block assume no unproved external theorem. Their transitive axiom dependencies are limited to the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+**Lean 4 formalization.** Every theorem, lemma, proposition and corollary in this paper has a Lean proof under its stated hypotheses. None requires an unproved external theorem. The transitive axiom dependencies are limited to the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## How a permutation counts forbidden points
 
